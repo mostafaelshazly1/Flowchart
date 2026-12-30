@@ -1,129 +1,222 @@
-# Flowchart Designer & Simulator (CMPG102 - Fall 2025)
+<div align="center">
 
-An object-oriented **C++ Flowchart Designer, Simulator, Debugger, and C++ Code Generator** built with the **CMUgraphicsLib** GUI library for **Cairo University — Faculty of Engineering (CMPG102: Programming Techniques)**.
+# 🔀 Flowchart Designer & Simulator
 
----
+**A Full-Featured Object-Oriented C++ Flowchart IDE, Visual Debugger & C++ Code Generator**
 
-## Overview
+[![Language](https://img.shields.io/badge/Language-C%2B%2B-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)](https://isocpp.org/)
+[![IDE](https://img.shields.io/badge/IDE-Visual%20Studio-5C2D91?style=for-the-badge&logo=visualstudio&logoColor=white)](https://visualstudio.microsoft.com/)
+[![GUI](https://img.shields.io/badge/GUI-CMUgraphicsLib-2563EB?style=for-the-badge)](#)
+[![Paradigm](https://img.shields.io/badge/Paradigm-OOP%20%7C%20Polymorphism-10B981?style=for-the-badge)](#)
+[![Course](https://img.shields.io/badge/Cairo%20University-CMPG102-F59E0B?style=for-the-badge)](#)
 
-This desktop application allows users to visually design algorithmic flowcharts, connect statements with orthogonal directed arrows, validate their logic, simulate execution interactively, step through execution in a visual debugger, and export equivalent structured C++ source code without `goto` statements.
+*Draw flowcharts visually, validate your logic, run & debug step-by-step, and export clean structured C++ code — all inside one desktop app.*
 
-The application operates in two modes:
-- **Design Mode**: Draw, edit, connect, select, copy, cut, paste, delete, save, and load flowcharts.
-- **Simulation Mode**: Validate flowcharts, run them with interactive keyboard input and live output, debug step-by-step with a variable watch panel, and generate equivalent C++ code files.
+[✨ Features](#-features) • [🎨 Modes](#-two-modes-of-operation) • [🧠 Architecture](#-oop-architecture) • [📄 File Format](#-flowchart-file-format) • [🚀 Getting Started](#-getting-started) • [🧪 Samples](#-ready-to-run-samples)
 
----
-
-## Features
-
-### 1. Design Mode
-- **9 Flowchart Statement Types** (all supporting `double` variables):
-  - **Start** & **End** (Oval shapes)
-  - **Declare & Initialize Variable** (Rectangle, e.g. `double x = 0`)
-  - **Value Assignment** (Rectangle, e.g. `Age = 12.5`)
-  - **Variable Assignment** (Rectangle, e.g. `X = Y`)
-  - **Operator Assignment** (Rectangle, single arithmetic operator `+`, `-`, `*`, `/`, e.g. `discount = price * 0.02`)
-  - **Conditional Statement** (Diamond, comparison operators `==`, `!=`, `>`, `<`, `>=`, `<=` with labeled **Y** / **N** branches for `if/else` and `while` loops)
-  - **Read Statement** (Parallelogram, reads a validated `double` from the keyboard during simulation)
-  - **Write Statement** (Parallelogram, prints a variable's value or a quoted string message like `"Enter a value"`)
-- **Smart Orthogonal Connectors**:
-  - Automatically routes connectors cleanly around shapes (downward Z-bends, right/left diamond branches, and upward loop-back channels) without crossing through statement blocks.
-  - Strictly enforces **no free connectors** and branch limits (1 outgoing connector for normal statements, 2 for Condition statements: YES = 1, NO = 2).
-- **Centered & Auto-Scaled Statement Text**:
-  - Text inside every shape is measured and centered horizontally and vertically, automatically scaling down the font size for longer expressions so text stays neatly inside each block.
-- **Full Editing & Clipboard Support**:
-  - **Select / Unselect** (single-selection mode with red highlight for both statements and connectors)
-  - **Edit Statement** (polymorphically edits any selected statement's parameters)
-  - **Delete** (deleting a statement automatically deletes all its incoming/outgoing connectors)
-  - **Copy / Cut / Paste** (deep-copy clipboard with proper memory deallocation and unlimited multiple pastes)
-- **File Persistence**:
-  - **Save Flowchart** and **Load Flowchart** using the standard project text file format (supports saving incomplete charts and clearing the canvas before loading).
-
-### 2. Simulation Mode
-- **Validate**:
-  - Verifies exactly one `Start` and one `End` statement.
-  - Verifies every statement has the required number of outgoing connectors.
-  - Verifies full graph connectivity from `Start` and reachability of `End` (BFS).
-  - Verifies every variable is declared and initialized before use along all execution paths.
-- **Run**:
-  - Automatically validates before executing.
-  - Interactively prompts for keyboard input on `Read` statements and prints `Write` outputs live in the Output Bar.
-  - Guards against division by zero and infinite loops.
-
-### 3. Bonus Operations
-- **Step-by-Step Debugger (`Debug`)**:
-  - Highlights the current statement in red before each step and waits for user click to advance.
-  - Displays a live **Variables Watch Table** alongside accumulated **Program Output** in the Output Bar after every step.
-- **C++ Code Generator (`Generate C++ Code`)**:
-  - Validates the flowchart and exports a clean, indented, compilable `.cpp` file.
-  - Detects `if`, `if / else`, and `while` loop structures via control-flow graph analysis — **no `goto` statements** are emitted.
+</div>
 
 ---
 
-## Architecture & OOP Design
+## 🌟 About The Project
 
-The project strictly follows the course's OOP class hierarchy and single-responsibility architecture:
+**Flowchart Designer & Simulator** is an interactive desktop application built in **C++** using **Object-Oriented Programming** and **CMUgraphicsLib** for **Cairo University — Faculty of Engineering (CMPG102: Programming Techniques)**.
 
-- **`ApplicationManager`** (`ApplicationManager.h/.cpp`): The maestro class that owns `StatList`, `ConnList`, `pSelectedStat`, `pSelectedConn`, `pClipboard`, `pIn`, and `pOut`. Dispatches actions and updates the interface without leaking internal lists.
-- **`GUI` (`Input`, `Output`, `UI_Info`)**: The **only** classes that directly interact with `CMUgraphicsLib`. All user input (mouse clicks, validated numbers/variables/operators) flows through `Input`, and all drawing/messages flow through `Output`.
-- **`Statement` Hierarchy (`Statements/`)**: Abstract base class `Statement` with 9 concrete subclasses overriding virtual methods: `Draw`, `InSide`, `GetInlet`, `GetOutlet`, `SetPosition`, `Edit`, `Clone`, `Save`, `Load`, `ValidateVariables`, `Simulate`, and `GenerateCode`.
-- **`Connector`** (`Connector.h/.cpp`): Encapsulates directed edges (`SrcStat`, `DstStat`, `OutletBranch`) with orthogonal hit-testing and serialization.
-- **`Action` Hierarchy (`Actions/`)**: Every user operation has its own dedicated class inheriting from `Action` (`ReadActionParameters()` + `Execute()`).
-- **`HelperFn`** (`HelperFn.h/.cpp`): Validation and operator-conversion utilities (`IsValue`, `IsVariable`, `ValueOrVariable`, `IsStringLiteral`, `ArithOpToStr`, `CompOpToStr`).
+Instead of just sketching static boxes, this application lets you **build, validate, execute, visually debug, and compile flowcharts into real C++ code** — with zero `goto` statements!
 
 ---
 
-## Project Structure
+## ✨ Features
+
+### 🎨 Design Mode
+Everything you need to build clean, readable flowcharts:
+
+| Category | Capabilities |
+| :--- | :--- |
+| 🟦 **9 Statement Blocks** | `Start`, `End`, `Declare`, `Value Assign`, `Variable Assign`, `Operator Assign`, `Condition`, `Read`, `Write` |
+| ➡️ **Smart Orthogonal Arrows** | Auto-routes connectors cleanly around shapes (Z-bends, right/left diamond branches `Y`/`N`, and upward loop channels) — **never cuts through blocks** |
+| 🔤 **Auto-Centered Text** | Pixel-accurate centering inside every shape with automatic font scaling for long expressions |
+| 🖱️ **Interactive Editing** | Single-selection highlight, polymorphic **Edit**, **Delete** (auto-cleans all connected arrows), **Copy**, **Cut**, and unlimited **Paste** |
+| 💾 **Save & Load** | Full text-file persistence (even for incomplete charts) with clean canvas reload |
+| 🛡️ **Input Validation** | Strict validation on variable names, `double` values, arithmetic (`+ - * /`), and comparison (`== != > < >= <=`) operators |
+
+---
+
+### ▶️ Simulation Mode & 🏆 Bonus Features
+
+- ✅ **Smart Validator (`Validate`)**:
+  - Ensures **exactly one `Start`** and **exactly one `End`** statement.
+  - Verifies outgoing connector counts (`Condition` = 2 branches, `End` = 0, all others = 1).
+  - Runs **BFS graph traversal** to guarantee full connectivity and reachability of `End`.
+  - Tracks **variable declaration & initialization** along every execution path before any read, write, assignment, or condition uses them.
+- ⚡ **Interactive Simulator (`Run`)**:
+  - Automatically validates before execution.
+  - Prompts for keyboard input on `Read` statements and renders `Write` results (variables or `"quoted messages"`) live in the **Output Bar**.
+  - Built-in runtime protection against **division by zero** and **infinite loops**.
+- 🐞 **[BONUS] Step-by-Step Visual Debugger (`Debug`)**:
+  - Highlights the active statement in **red** at every step and waits for your click to step forward.
+  - Displays a live **Variables Watch Table** alongside accumulated **Program Output** in the Output Bar.
+- 💻 **[BONUS] Structured C++ Code Generator (`Generate C++ Code`)**:
+  - Converts your validated flowchart into a clean, indented, compilable `.cpp` file.
+  - Uses control-flow graph analysis to emit real **`if` / `if-else`** and **`while`** loops — **no `goto` statements!**
+
+---
+
+## 🧩 Supported Statements
+
+| Shape | Statement | Example | Notes |
+| :---: | :--- | :--- | :--- |
+| ⭕ Oval | **Start / End** | `Start` / `End` | Entry & exit points of the flowchart |
+| ▭ Rectangle | **Declare** | `double price = 0` | Declares & initializes a `double` variable |
+| ▭ Rectangle | **Value Assign** | `Age = 12.5` | Assigns a constant `double` to a variable |
+| ▭ Rectangle | **Var Assign** | `X = Y` | Assigns one variable's value to another |
+| ▭ Rectangle | **Operator Assign** | `discount = price * 0.02` | Supports `+`, `-`, `*`, `/` |
+| ◇ Diamond | **Condition** | `price > 10000` | Supports `==`, `!=`, `>`, `<`, `>=`, `<=` with **Y** (Right) & **N** (Left) branches |
+| ▱ Parallelogram | **Read** | `Read price` | Reads a validated `double` from the keyboard |
+| ▱ Parallelogram | **Write** | `Write "Sum:"` / `Write sum` | Prints a variable's value or a quoted message |
+
+---
+
+## 🧠 OOP Architecture
+
+Built strictly around clean Object-Oriented principles — **Encapsulation, Inheritance, Polymorphism, and Single Responsibility**:
+
+```mermaid
+classDiagram
+    ApplicationManager --> Input : pIn
+    ApplicationManager --> Output : pOut
+    ApplicationManager o-- Statement : StatList[]
+    ApplicationManager o-- Connector : ConnList[]
+    ApplicationManager ..> Action : creates & executes
+    Action --> ApplicationManager : pManager
+    Connector --> Statement : SrcStat / DstStat
+    Statement <|-- Start
+    Statement <|-- End
+    Statement <|-- Declaration
+    Statement <|-- ValueAssign
+    Statement <|-- VarAssign
+    Statement <|-- OprAssign
+    Statement <|-- Condition
+    Statement <|-- Read
+    Statement <|-- Write
+```
+
+- 🎼 **`ApplicationManager`**: The maestro that manages `StatList`, `ConnList`, selection, and clipboard — delegates logic to actions and statements without breaking encapsulation.
+- 🖥️ **`Input` & `Output` (`GUI/`)**: The *only* classes that talk directly to `CMUgraphicsLib`.
+- 🧱 **`Statement` (`Statements/`)**: Abstract base class with virtual `Draw`, `InSide`, `Edit`, `Clone`, `Save`, `Load`, `ValidateVariables`, `Simulate`, and `GenerateCode`.
+- ⚙️ **`Action` (`Actions/`)**: Every toolbar button has its own dedicated `Action` subclass (`ReadActionParameters()` + `Execute()`).
+
+---
+
+## 📂 Project Structure
 
 ```text
-Phase2_Code_F25/
-├── Actions/                 # All Design Mode, Simulation Mode, and Bonus Action classes
-├── CMUgraphicsLib/          # Open-source graphics library & JPEG loader
-├── GUI/                     # Input, Output, and UI_Info classes
-├── Samples/                 # 3 ready-to-load sample flowchart files
-│   ├── chart1_discount.txt  # if/else discount calculation (PDF Figure 3 example)
-│   ├── chart2_sum_loop.txt  # while loop summing 1..n
-│   └── chart3_max_of_two.txt# Read/Write with string literals & variable assignment
-├── Statements/              # Abstract Statement base class + 9 concrete statements
-├── images/                  # Toolbar icons (.jpg) for Design & Simulation modes
-├── ApplicationManager.h/.cpp
-├── Connector.h/.cpp
-├── DEFS.h
-├── HelperFn.h/.cpp
-├── main.cpp
-├── PT Project.sln
-├── PT Project.vcxproj
-└── PT Project.vcxproj.filters
+📁 Phase2_Code_F25
+├── 📁 Actions/                 # 24 dedicated Action classes (Design, Simulation & Bonus)
+├── 📁 Statements/              # Abstract Statement base class + 9 concrete statement types
+├── 📁 GUI/                     # Input, Output, and UI_Info classes
+├── 📁 CMUgraphicsLib/          # Graphics library & JPEG loader
+├── 📁 images/                  # Toolbar icons (.jpg) for Design & Simulation modes
+├── 📁 Samples/                 # 3 ready-to-load sample flowcharts
+│   ├── 📄 chart1_discount.txt
+│   ├── 📄 chart2_sum_loop.txt
+│   └── 📄 chart3_max_of_two.txt
+├── 📄 ApplicationManager.h/.cpp
+├── 📄 Connector.h/.cpp
+├── 📄 HelperFn.h/.cpp
+├── 📄 DEFS.h
+├── 📄 main.cpp
+└── 📄 PT Project.sln
 ```
 
 ---
 
-## Flowchart File Format
+## 📄 Flowchart File Format
+
+Saved `.txt` files follow a clean, human-readable format:
 
 ```text
-<Number_of_Statements>
-STRT          <ID> <x> <y>
-DECLARE       <ID> <x> <y> <VarName> <InitialValue>
-VALUE_ASSIGN  <ID> <x> <y> <LHS> <Value>
-VAR_ASSIGN    <ID> <x> <y> <LHS> <RHS>
-OP_ASSIGN     <ID> <x> <y> <LHS> <RHS1> <ADD|SUB|MUL|DIV> <RHS2>
-COND          <ID> <x> <y> <LHS> <EQL|NEQ|GRT|SML|GRT_EQL|SML_EQL> <RHS>
-READ          <ID> <x> <y> <VarName>
-WRITE         <ID> <x> <y> <VarName|"Message">
-END           <ID> <x> <y>
-<Number_of_Connectors>
-<Source_ID>   <Target_ID> <Outlet_Branch>   # 0 = normal, 1 = YES, 2 = NO
+9
+STRT         1  200  70
+DECLARE      2  200  135  price     0
+DECLARE      3  200  200  discount  0
+READ         4  200  265  price
+COND         5  200  330  price     GRT   10000
+OP_ASSIGN    6  420  400  discount  price MUL   0.02
+OP_ASSIGN    7  30   400  discount  price MUL   0.01
+WRITE        8  200  470  discount
+END          9  200  530
+9
+1 2 0
+2 3 0
+3 4 0
+4 5 0
+5 6 1
+5 7 2
+6 8 0
+7 8 0
+8 9 0
+```
+
+### ⚡ Generated C++ Output Example
+
+Running **Generate C++ Code** on the flowchart above automatically produces:
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    double price = 0;
+    double discount = 0;
+    cin >> price;
+    if (price > 10000)
+    {
+        discount = price * 0.02;
+    }
+    else
+    {
+        discount = price * 0.01;
+    }
+    cout << discount << endl;
+    return 0;
+}
 ```
 
 ---
 
-## How to Build & Run
+## 🚀 Getting Started
 
-1. Open **`PT Project.sln`** in **Visual Studio** (configured for `Win32 / x86`).
-2. Select **`Debug | Win32`** or **`Release | Win32`**.
-3. Press **`F5`** (Start Debugging) or **`Ctrl + F5`** (Start Without Debugging).
-4. To try a pre-built flowchart immediately, click the **Load** icon in Design Mode and type:
-   - `Samples\chart1_discount.txt`
-   - `Samples\chart2_sum_loop.txt`
-   - `Samples\chart3_max_of_two.txt`
-5. Switch to **Simulation Mode** to test **Validate**, **Run**, **Debug**, and **Generate C++ Code**.
+### Prerequisites
+- **Windows** with **Microsoft Visual Studio** (Desktop development with C++ workload).
+
+### Build & Run
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/mostafaelshazly1/Flowchart.git
+   cd Flowchart
+   ```
+2. Open **`PT Project.sln`** in Visual Studio.
+3. Select **`Debug | Win32`** (x86) or **`Release | Win32`**.
+4. Press **`F5`** (or **`Ctrl + F5`**) to build and launch the application!
+
+---
+
+## 🧪 Ready-to-Run Samples
+
+Click the **Load** icon in Design Mode and type any of these paths to test immediately:
+
+| File | Description |
+| :--- | :--- |
+| `Samples\chart1_discount.txt` | 💰 Calculates a discount using an `if / else` branch (`price > 10000`) |
+| `Samples\chart2_sum_loop.txt` | 🔁 Reads `n` and computes `1 + 2 + ... + n` using a `while` loop |
+| `Samples\chart3_max_of_two.txt` | ⚖️ Reads `a` and `b`, finds the maximum using `VarAssign`, and prints a message + result |
+
+---
+
+<div align="center">
+
+Made with ❤️ in C++ for **CMPG102 — Cairo University, Faculty of Engineering**
+
+</div>
