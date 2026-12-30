@@ -1,0 +1,41 @@
+# Visual Studio build outputs
+Debug/
+Release/
+x64/
+x86/
+.vs/
+ipch/
+
+# Compiled Object & Binary files
+*.obj
+*.o
+*.exe
+*.dll
+*.lib
+*.pdb
+*.ilk
+*.idb
+*.pch
+*.sbr
+*.bsc
+*.tlog
+*.log
+*.lastbuildstate
+*.unsuccessfulbuild
+
+# Visual Studio user-specific & cache files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.VC.opendb
+*.db
+*.opendb
+
+# OS junk files
+Thumbs.db
+Desktop.ini
+.DS_Store

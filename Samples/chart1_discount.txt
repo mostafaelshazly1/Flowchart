@@ -1,0 +1,20 @@
+9
+STRT	1	200	70
+DECLARE	2	200	135	price	0
+DECLARE	3	200	200	discount	0
+READ	4	200	265	price
+COND	5	200	330	price	GRT	10000
+OP_ASSIGN	6	420	400	discount	price	MUL	0.02
+OP_ASSIGN	7	30	400	discount	price	MUL	0.01
+WRITE	8	200	470	discount
+END	9	200	530
+9
+1	2	0
+2	3	0
+3	4	0
+4	5	0
+5	6	1
+5	7	2
+6	8	0
+7	8	0
+8	9	0
